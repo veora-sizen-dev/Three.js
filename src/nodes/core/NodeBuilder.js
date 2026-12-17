@@ -2483,13 +2483,21 @@ class NodeBuilder {
 	 * Returns an instance of {@link StructType} for the given struct name and shader stage
 	 * or null if not found.
 	 *
+	 * Struct types are registered per shader stage when a {@link StructTypeNode} is set up
+	 * in that stage. Since a struct type can be shared by multiple stages, the other
+	 * stages are checked as a fallback. This ensures member types can be resolved before
+	 * the struct node is built in the current shader stage.
+	 *
 	 * @param {string} name - The name of the struct.
 	 * @param {('vertex'|'fragment'|'compute'|'any')} [shaderStage=this.shaderStage] - The shader stage.
 	 * @return {?StructType} The struct type or null if not found.
 	 */
 	getStructTypeNode( name, shaderStage = this.shaderStage ) {
 
-		return this.types[ shaderStage ][ name ] || null;
+		const types = this.types;
+		const stageTypes = types[ shaderStage ];
+
+		return ( stageTypes !== undefined ? stageTypes[ name ] : undefined ) || types.vertex[ name ] || types.fragment[ name ] || types.compute[ name ] || null;
 
 	}
 
